@@ -3,11 +3,19 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -19,9 +27,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout kode
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Siapkan Python 3.11
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Lint dan unit test
@@ -33,6 +41,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout kode
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Build image dan smoke test
         run: ./ci.sh build smoke
